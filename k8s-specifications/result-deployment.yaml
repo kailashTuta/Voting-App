@@ -15,7 +15,7 @@ spec:
         app: result
     spec:
       containers:
-      - image: dockersamples/examplevotingapp_result
+      - image: kailashtuta/voting-app-result:latest
         name: result
         ports:
         - containerPort: 80

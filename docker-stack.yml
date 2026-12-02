@@ -22,7 +22,7 @@ services:
       - backend
 
   vote:
-    image: dockersamples/examplevotingapp_vote
+    image: kailashtuta/voting-app-vote:latest
     ports:
       - 8080:80
     networks:
@@ -31,14 +31,14 @@ services:
       replicas: 2
 
   result:
-    image: dockersamples/examplevotingapp_result
+    image: kailashtuta/voting-app-result:latest
     ports:
       - 8081:80
     networks:
       - backend
 
   worker:
-    image: dockersamples/examplevotingapp_worker
+    image: kailashtuta/voting-app-worker:latest
     networks:
       - frontend
       - backend
