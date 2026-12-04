@@ -4,7 +4,7 @@ A simple distributed application running across multiple Docker containers.
 
 ## Getting started
 
-Download [Docker Desktop](https://www.docker.com/products/docker-desktop) for Mac or Windows. [Docker Compose](https://docs.docker.com/compose) will be automatically installed. On Linux, make sure you have the latest version of [Compose](https://docs.docker.com/compose/install/).
+Download [Docker Desktop](https://www.docker.com/products/docker-desktop) for Mac or Windows. [Docker Compose](https://docs.docker.com/compose) will be automatically installed. On Linux, make sure you have the latest version of Compose.
 
 This solution uses Python, Node.js, .NET, with Redis for messaging and Postgres for storage.
 
@@ -163,3 +163,48 @@ If you see `ErrImagePull` because a private repository is being used:
 
 1. Allow the microservice ports in the agent pool VM scale set.
 2. Access the application.
+
+## Install Prometheus and Grafana on AKS
+
+The Prometheus Community `kube-prometheus-stack` Helm chart installs Prometheus, Grafana, and related monitoring components. Make sure Helm is installed and your `kubectl` context points to the AKS cluster.
+
+1. Add the Prometheus Community Helm repository and find the chart:
+
+   ```shell
+   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+   helm repo update
+   helm search repo prometheus-community/kube-prometheus-stack
+   ```
+
+2. Install the chart in a dedicated `monitoring` namespace. The `--create-namespace` option creates the namespace if it does not already exist:
+
+   ```shell
+   helm install monitoring prometheus-community/kube-prometheus-stack --namespace monitoring --create-namespace
+   ```
+
+3. Check the release and services:
+
+   ```shell
+   helm list -n monitoring
+   kubectl get svc -n monitoring
+   ```
+
+4. Access Prometheus by forwarding its service port. Keep this command running in a terminal while using Prometheus at [http://localhost:9090](http://localhost:9090):
+
+   ```shell
+   kubectl port-forward svc/monitoring-kube-prometheus-prometheus 9090:9090 -n monitoring
+   ```
+
+5. Access Grafana by forwarding its service port. Keep this command running in a separate terminal while using Grafana at [http://localhost:3000](http://localhost:3000):
+
+   ```shell
+   kubectl port-forward svc/monitoring-grafana 3000:80 -n monitoring
+   ```
+
+   Sign in with username `admin`. Retrieve the generated password with:
+
+   ```shell
+   kubectl get secret monitoring-grafana -n monitoring -o jsonpath="{.data.admin-password}" | base64 -d; echo
+   ```
+
+By default, `kubectl port-forward` listens only on localhost. Use `--address=0.0.0.0` only if you need access from another machine, and restrict network access appropriately; it exposes the forwarded port on all network interfaces.
